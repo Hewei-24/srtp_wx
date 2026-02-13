@@ -11,11 +11,9 @@ App({
   onLaunch: function() {
     console.log('小程序启动');
     
-    // 从缓存加载头像
     const avatar = wx.getStorageSync('selectedAvatar') || '1';
     let avatarUrl = wx.getStorageSync('selectedAvatarUrl') || '/images/avatars/avatar1.png';
     
-    // 确保头像URL格式正确
     if (avatarUrl && !avatarUrl.startsWith('http') && !avatarUrl.startsWith('/')) {
       avatarUrl = '/' + avatarUrl;
     }
@@ -29,7 +27,6 @@ App({
   setAvatar: function(avatarId, avatarUrl) {
     console.log('设置头像:', avatarId, avatarUrl);
     
-    // 确保头像URL格式正确
     let finalUrl = avatarUrl;
     if (finalUrl && !finalUrl.startsWith('http') && !finalUrl.startsWith('/')) {
       finalUrl = '/' + finalUrl;
@@ -38,7 +35,6 @@ App({
     this.globalData.selectedAvatar = String(avatarId);
     this.globalData.selectedAvatarUrl = finalUrl;
     
-    // 保存到缓存
     wx.setStorageSync('selectedAvatar', String(avatarId));
     wx.setStorageSync('selectedAvatarUrl', finalUrl);
     

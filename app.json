@@ -5,14 +5,14 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#6a11cb",
+    "navigationBarBackgroundColor": "#2ed573",
     "navigationBarTitleText": "心理助手",
     "navigationBarTextStyle": "white",
     "enablePullDownRefresh": false
   },
   "tabBar": {
     "color": "#999999",
-    "selectedColor": "#6a11cb",
+    "selectedColor": "#2ed573",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [

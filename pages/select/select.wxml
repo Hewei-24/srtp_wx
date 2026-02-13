@@ -1,124 +1,36 @@
 <!-- pages/select/select.wxml -->
 <view class="container">
-  <!-- 头部标题 -->
-  <view class="header">
-    <text class="title">选择数字人形象</text>
-    <text class="subtitle">选择您喜欢的咨询师形象</text>
+  <view class="title-section">
+    <text class="page-title">选择咨询师</text>
+    <text class="page-desc">点击喜欢的形象进行切换</text>
   </view>
-  
-  <!-- 服务器状态提示 -->
-  <view class="status-bar" wx:if="{{!isConnected}}">
-    <text class="status-text">⚠️ 当前离线模式，部分功能受限</text>
-  </view>
-  
-  <!-- 预设形象区域 -->
-  <view class="section">
-    <view class="section-header">
-      <text class="section-title">✨ 推荐形象</text>
-      <text class="section-desc">官方预设，立即使用</text>
-    </view>
-    
-    <scroll-view class="avatar-scroll" scroll-x enable-flex>
-      <view class="avatar-list horizontal">
-        <view 
-          class="avatar-card preset"
-          wx:for="{{avatars}}"
-          wx:key="id"
-          data-id="{{item.id}}"
-          data-type="{{item.type}}"
-          bindtap="selectAvatar"
-        >
-          <view class="avatar-image-wrapper">
-            <image 
-              class="avatar-image" 
-              src="{{item.image_url}}" 
-              mode="aspectFill"
-              binderror="onImageError"
-              data-id="{{item.id}}"
-              data-type="{{item.type}}"
-            />
-            <view class="avatar-selected" wx:if="{{selectedId === item.id}}">
-              <text class="check-icon">✓</text>
-            </view>
-          </view>
-          <view class="avatar-info">
-            <text class="avatar-name">{{item.name}}</text>
-            <text class="avatar-desc">{{item.desc}}</text>
-            <view class="avatar-tags">
-              <text class="tag" wx:for="{{item.tags}}" wx:key="index">{{item}}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-  
-  <!-- 自定义形象区域 -->
-  <view class="section" wx:if="{{customAvatars.length > 0}}">
-    <view class="section-header">
-      <text class="section-title">🎨 我的形象</text>
-      <text class="section-desc">您上传的自定义形象</text>
-    </view>
-    
-    <scroll-view class="avatar-scroll" scroll-x enable-flex>
-      <view class="avatar-list horizontal">
-        <view 
-          class="avatar-card custom"
-          wx:for="{{customAvatars}}"
-          wx:key="id"
-          data-id="{{item.id}}"
-          data-type="{{item.type}}"
-          bindtap="selectAvatar"
-        >
-          <view class="avatar-image-wrapper">
-            <image 
-              class="avatar-image" 
-              src="{{item.image_url}}" 
-              mode="aspectFill"
-              binderror="onImageError"
-              data-id="{{item.id}}"
-              data-type="{{item.type}}"
-            />
-            <view class="avatar-selected" wx:if="{{selectedId === item.id}}">
-              <text class="check-icon">✓</text>
-            </view>
-            <view class="avatar-delete" bindtap="deleteAvatar" data-id="{{item.id}}">
-              <text class="delete-icon">✕</text>
-            </view>
-          </view>
-          <view class="avatar-info">
-            <text class="avatar-name">{{item.name}}</text>
-            <text class="avatar-desc">{{item.desc}}</text>
-            <view class="avatar-tags">
-              <text class="tag" wx:for="{{item.tags}}" wx:key="index">{{item}}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-  
-  <!-- 上传按钮 -->
-  <view class="upload-section">
-    <button 
-      class="upload-btn" 
-      bindtap="chooseImage"
-      loading="{{uploading}}"
-      disabled="{{uploading}}"
+
+  <!-- 瀑布流网格布局 -->
+  <view class="avatar-grid">
+    <view 
+      class="card {{selectedId === item.id ? 'active' : ''}}" 
+      wx:for="{{avatars}}" 
+      wx:key="id" 
+      bindtap="selectAvatar" 
+      data-id="{{item.id}}"
     >
-      <text class="btn-icon">📸</text>
-      <text class="btn-text">{{uploading ? '上传中...' : '上传新形象'}}</text>
-    </button>
-    <text class="upload-hint">支持jpg/png格式，建议1:1比例</text>
+      <image 
+        class="card-img" 
+        src="{{item.image_url}}" 
+        mode="aspectFill"
+        binderror="onImageError"
+        data-id="{{item.id}}"
+      />
+      <view class="card-info">
+        <text class="name">{{item.name}}</text>
+        <text class="tag">{{item.desc}}</text>
+      </view>
+      <view class="badge" wx:if="{{selectedId === item.id}}">已选</view>
+    </view>
   </view>
-  
-  <!-- 底部按钮 -->
-  <view class="footer">
-    <button class="confirm-btn" bindtap="confirmSelection">
-      确认选择
-    </button>
-    <button class="back-btn" bindtap="goBack">
-      暂不设置
-    </button>
+
+  <!-- 底部确认按钮 -->
+  <view class="bottom-btns">
+    <button class="primary-btn" bindtap="confirmSelection">确认并返回</button>
   </view>
 </view>

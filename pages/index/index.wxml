@@ -1,139 +1,58 @@
 <!-- pages/index/index.wxml -->
 <view class="container">
-  <!-- 头部状态栏 -->
+  <!-- 头部 - 精简设计 -->
   <view class="header">
-    <view class="avatar-wrapper" bindtap="switchAvatar">
-      <image 
-        class="avatar" 
-        src="{{avatarImage}}" 
-        mode="aspectFill"
-        binderror="onImageError"
-      />
-      <view class="avatar-status {{isConnected ? 'online' : 'offline'}}"></view>
+    <view class="avatar-box" bindtap="switchAvatar">
+      <image class="avatar" src="{{avatarImage}}" mode="aspectFill" binderror="onImageError" />
+      <view class="status {{isConnected ? 'online' : 'offline'}}"></view>
     </view>
-    <view class="header-info">
-      <text class="greeting">心理助手</text>
-      <view class="emotion-tag" style="background: {{emotionColor}}20; border-color: {{emotionColor}}">
-        <text class="emotion-icon">{{emotionIcon}}</text>
-        <text class="emotion-text" style="color: {{emotionColor}}">{{emotionText}}</text>
-      </view>
+    <view class="title-area">
+      <text class="main-title">AI 心理助手</text>
+      <text class="sub-status">{{isConnected ? '在线 · 为您提供陪伴' : '离线模式'}}</text>
     </view>
-    <view class="header-actions">
-      <button class="action-btn" bindtap="clearHistory">
-        <text class="action-icon">🗑️</text>
-      </button>
+    <view class="header-action" bindtap="clearHistory">
+      <text class="icon">清空</text>
     </view>
   </view>
 
-  <!-- 服务器连接状态提示 -->
-  <view class="connection-bar" wx:if="{{!isConnected}}">
-    <text class="connection-text">⚠️ 当前离线模式，消息可能延迟</text>
-  </view>
-
-  <!-- 视频播放区域 -->
-  <view class="video-section" wx:if="{{videoUrl}}">
-    <video 
-      class="video-player" 
-      src="{{videoUrl}}" 
-      autoplay
-      object-fit="cover"
-      show-fullscreen-btn="{{false}}"
-      show-play-btn="{{false}}"
-      show-center-play-btn="{{false}}"
-      controls="{{false}}"
-      binderror="onVideoError"
-    />
-  </view>
-
-  <!-- 聊天消息区域 -->
-  <scroll-view 
-    class="chat-messages" 
-    scroll-y 
-    scroll-with-animation
-    enhanced
-    show-scrollbar="{{false}}"
-    scroll-top="{{scrollTop}}"
-  >
-    <view class="message-list">
-      <view 
-        class="message-item {{item.role === 'user' ? 'user' : 'assistant'}}"
-        wx:for="{{messages}}"
-        wx:key="index"
-      >
-        <view class="message-avatar" wx:if="{{item.role === 'assistant'}}">
-          <image 
-            class="avatar-small" 
-            src="{{avatarImage}}" 
-            mode="aspectFill"
-            binderror="onImageError"
-          />
+  <!-- 聊天区域 - 简洁气泡 -->
+  <scroll-view class="chat-area" scroll-y scroll-top="{{scrollTop}}" scroll-with-animation>
+    <view class="msg-list">
+      <block wx:for="{{messages}}" wx:key="index">
+        <view class="msg-item {{item.role === 'user' ? 'user' : 'bot'}}">
+          <view class="bubble">{{item.content}}</view>
         </view>
-        <view class="message-content-wrapper">
-          <view class="message-content">
-            <text class="message-text">{{item.content}}</text>
-          </view>
-          <text class="message-time">{{item.time}}</text>
-        </view>
-        <view class="message-avatar" wx:if="{{item.role === 'user'}}">
-          <view class="user-avatar">我</view>
-        </view>
-      </view>
-      
-      <!-- 加载状态 -->
-      <view class="message-item assistant" wx:if="{{isLoading}}">
-        <view class="message-avatar">
-          <image class="avatar-small" src="{{avatarImage}}" mode="aspectFill" />
-        </view>
-        <view class="message-content-wrapper">
-          <view class="message-content loading">
-            <view class="dot"></view>
-            <view class="dot"></view>
-            <view class="dot"></view>
-          </view>
+      </block>
+      <view class="msg-item bot" wx:if="{{isLoading}}">
+        <view class="bubble loading-dots">
+          <view class="dot"></view>
+          <view class="dot"></view>
+          <view class="dot"></view>
         </view>
       </view>
     </view>
   </scroll-view>
 
-  <!-- 底部输入区域 -->
-  <view class="input-section">
-    <view class="input-container">
-      <view class="emotion-indicator" style="background: {{emotionColor}}">
-        <text class="emotion-icon-small">{{emotionIcon}}</text>
+  <!-- 底部输入 - 语音+文字 -->
+  <view class="input-bar">
+    <input 
+      class="msg-input" 
+      placeholder="和我说说话吧..." 
+      value="{{inputText}}" 
+      bindinput="onInput" 
+      confirm-type="send" 
+      bindconfirm="sendMessage" 
+      disabled="{{isLoading}}"
+    />
+    <view class="actions">
+      <view 
+        class="voice-btn {{isRecording ? 'active' : ''}}" 
+        bindtouchstart="startRecording" 
+        bindtouchend="stopRecording"
+      >
+        <text class="icon-voice">🎤</text>
       </view>
-      
-      <input 
-        class="text-input"
-        type="text"
-        placeholder="输入您的问题..."
-        placeholder-class="placeholder"
-        value="{{inputText}}"
-        bindinput="onInput"
-        confirm-type="send"
-        bindconfirm="sendMessage"
-        disabled="{{isLoading}}"
-      />
-      
-      <view class="input-actions">
-        <button 
-          class="record-btn {{isRecording ? 'recording' : ''}}" 
-          bindtouchstart="startRecording"
-          bindtouchend="stopRecording"
-          disabled="{{isLoading}}"
-        >
-          <text class="record-icon">{{isRecording ? '⏹️' : '🎤'}}</text>
-        </button>
-        
-        <button 
-          class="send-btn" 
-          bindtap="sendMessage"
-          disabled="{{!inputText.trim() || isLoading}}"
-        >
-          <text class="send-icon">📤</text>
-        </button>
-      </view>
+      <view class="send-btn" bindtap="sendMessage">发送</view>
     </view>
-    
-    <text class="input-hint" wx:if="{{isRecording}}">录音中... 松开发送</text>
   </view>
 </view>

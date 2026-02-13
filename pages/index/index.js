@@ -1,7 +1,7 @@
 // pages/index/index.js
 import api from '../../utils/api';
 import config from '../../utils/config';
-import { formatTime, getEmotionColor, debounce } from '../../utils/utils';
+import { formatTime, getEmotionColor } from '../../utils/utils';
 
 const app = getApp();
 
@@ -11,7 +11,7 @@ Page({
     messages: [
       {
         role: 'assistant',
-        content: '您好！我是心理助手，请问有什么可以帮助您的吗？',
+        content: '您好！我是AI心理助手，请问有什么可以帮助您的吗？',
         time: formatTime(new Date())
       }
     ],
@@ -19,7 +19,6 @@ Page({
     isLoading: false,
     isRecording: false,
     avatarImage: '',
-    videoUrl: '',
     currentEmotion: 'neutral',
     emotionIcon: config.emotionMap.neutral.icon,
     emotionText: config.emotionMap.neutral.name,
@@ -30,10 +29,7 @@ Page({
 
   onLoad: function() {
     console.log('index页面加载');
-    
-    // 初始化头像
     this.updateAvatar();
-    
     this.initRecorder();
     this.loadHistory();
     this.checkServerConnection();
@@ -41,7 +37,6 @@ Page({
 
   onShow: function() {
     console.log('index页面显示');
-    // 每次显示页面时更新头像（当从选择页面返回时）
     this.updateAvatar();
     this.checkServerConnection();
   },
@@ -50,7 +45,6 @@ Page({
   updateAvatar() {
     let avatarUrl = app.globalData.selectedAvatarUrl || '/images/avatars/avatar1.png';
     
-    // 确保本地图片路径正确
     if (avatarUrl && !avatarUrl.startsWith('http') && !avatarUrl.startsWith('/')) {
       avatarUrl = '/' + avatarUrl;
     }
@@ -71,11 +65,6 @@ Page({
     } catch (error) {
       console.error('服务器连接失败:', error);
       this.setData({ isConnected: false });
-      wx.showToast({
-        title: '服务器连接失败',
-        icon: 'none',
-        duration: 2000
-      });
     }
   },
 
@@ -118,11 +107,10 @@ Page({
     this.setData({ inputText: e.detail.value });
   },
 
-  onImageError(e) {
+  onImageError() {
     console.log('图片加载失败，使用默认头像');
-    // 使用emoji作为后备
     this.setData({
-      avatarImage: 'https://via.placeholder.com/100x100/6a11cb/ffffff?text=AI'
+      avatarImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ai&backgroundColor=6a11cb'
     });
   },
 
@@ -142,33 +130,6 @@ Page({
       
       if (result.success) {
         this.addMessage('assistant', result.response);
-        
-        if (result.video_generated && result.video_url) {
-          let videoUrl = result.video_url;
-          if (!videoUrl.startsWith('http')) {
-            videoUrl = app.globalData.serverUrl + videoUrl;
-          }
-          this.setData({ videoUrl });
-          
-          if (result.audio_url) {
-            let audioUrl = result.audio_url;
-            if (!audioUrl.startsWith('http')) {
-              audioUrl = app.globalData.serverUrl + audioUrl;
-            }
-            
-            const audio = wx.createInnerAudioContext();
-            audio.src = audioUrl;
-            audio.play();
-            
-            audio.onEnded(() => {
-              this.setData({ videoUrl: '' });
-            });
-          } else {
-            setTimeout(() => {
-              this.setData({ videoUrl: '' });
-            }, 3000);
-          }
-        }
         
         if (result.detected_emotion) {
           this.updateEmotionDisplay(result.detected_emotion);
@@ -194,7 +155,7 @@ Page({
 
   addMessage(role, content) {
     const message = {
-      role: role,
+      role: role === 'user' ? 'user' : 'assistant',
       content: content,
       time: formatTime(new Date())
     };
@@ -204,7 +165,7 @@ Page({
     
     setTimeout(() => {
       wx.createSelectorQuery()
-        .select('.chat-messages')
+        .select('.chat-area')
         .boundingClientRect((rect) => {
           if (rect) {
             this.setData({
@@ -294,7 +255,7 @@ Page({
           this.setData({
             messages: [{
               role: 'assistant',
-              content: '您好！我是心理助手，请问有什么可以帮助您的吗？',
+              content: '您好！我是AI心理助手，请问有什么可以帮助您的吗？',
               time: formatTime(new Date())
             }]
           });
