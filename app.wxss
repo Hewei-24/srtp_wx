@@ -1,0 +1,14 @@
+/**app.wxss**/
+.container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  box-sizing: border-box;
+}
+
+page {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}

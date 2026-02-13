@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/select/select"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#6a11cb",
+    "navigationBarTitleText": "心理助手",
+    "navigationBarTextStyle": "white",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#6a11cb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "咨询"
+      },
+      {
+        "pagePath": "pages/select/select",
+        "text": "形象"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

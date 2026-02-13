@@ -1,0 +1,26 @@
+<!-- components/avatar-player/avatar-player.wxml -->
+<view class="avatar-player">
+  <video 
+    class="player-video {{isPlaying ? 'playing' : ''}}"
+    src="{{videoSrc}}"
+    autoplay="{{autoplay}}"
+    loop="{{loop}}"
+    muted="{{muted}}"
+    bindplay="onPlay"
+    bindpause="onPause"
+    bindended="onEnded"
+    wx:if="{{showVideo && videoSrc}}"
+  ></video>
+  
+  <image 
+    class="player-image" 
+    src="{{imageSrc}}" 
+    mode="aspectFit"
+    wx:if="{{!showVideo || !videoSrc}}"
+  ></image>
+  
+  <view class="loading-overlay" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>
